@@ -17,3 +17,9 @@
 - Kế hoạch tiếng Việt theo mẫu, kiểm tra tham số, hàng đợi, xác nhận từng bước và nhật ký.
 - Intent Android cho trình duyệt, YouTube, ứng dụng, đồng hồ, lịch, bản đồ, soạn tin và email. WorkManager cho nhắc việc.
 - Camera hệ thống, ảnh và PDF. OCR Việt, Anh, Nhật qua Tesseract, QR qua ZXing, phát hiện vật thể bằng EfficientDet Lite0 và LiteRT.
+
+## 0.4.0 · Giai đoạn 4
+
+- Quy trình theo giờ, hằng ngày, khi sạc hoặc khi nhận thông báo từ gói được chọn. Bật, tắt, sửa, xóa, thử và ghi nhật ký.
+- Tiện ích tích hợp có công tắc và cấu hình thời gian. Trình chọn tài liệu Android.
+- Developer Studio tô màu cú pháp, so sánh thay đổi, nạp và xuất ZIP có giới hạn, lưu tệp mã hóa và đọc GitHub qua token người dùng.

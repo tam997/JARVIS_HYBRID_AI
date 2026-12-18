@@ -11,6 +11,8 @@ android {
     packaging { resources.excludes += ['META-INF/AL2.0','META-INF/LGPL2.1'] }
 }
 dependencies {
+    implementation project(':automation')
+    implementation project(':studio')
     implementation project(':agent')
     implementation project(':tools')
     implementation project(':vision')

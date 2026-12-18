@@ -35,7 +35,7 @@ val Panel = Color(0xFF0C1218)
 val Round = RoundedCornerShape(22.dp)
 val gap = Arrangement.spacedBy(12.dp)
 enum class Page(val title:String) {
-    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói"), Agent("AI Agent"), Vision("Camera AI"), Logs("Nhật ký")
+    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói"), Agent("AI Agent"), Vision("Camera AI"), Logs("Nhật ký"), Automation("Tự động hóa"), Plugins("Quản lý tiện ích"), Studio("Developer Studio"), Files("Tập tin")
 }
 
 class MainActivity : FragmentActivity() {
@@ -76,6 +76,10 @@ class MainActivity : FragmentActivity() {
                             Page.Agent -> AgentScreen()
                             Page.Vision -> VisionScreen()
                             Page.Logs -> LogScreen()
+                            Page.Automation -> AutomationScreen()
+                            Page.Plugins -> PluginsScreen()
+                            Page.Studio -> StudioScreen()
+                            Page.Files -> FilesScreen()
                             Page.Chat -> Unit
                         }
                     }
