@@ -42,6 +42,8 @@ class ChatModel(val app: Application) : AndroidViewModel(app) {
     val journal = Journal(app)
     val memories = journal.watch("memo").stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     var persona by mutableStateOf(vault.get("persona").ifBlank { "Bạn là Jarvis. Gọi tôi là bạn. Trả lời tiếng Việt ngắn gọn." })
+    val queue = mutableStateListOf<Step>()
+    var visionText by mutableStateOf("")
     var voiceReply by mutableStateOf("")
     fun launchTask(action: suspend ()->Unit) {
         viewModelScope.launch {

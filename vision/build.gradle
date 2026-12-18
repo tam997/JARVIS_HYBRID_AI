@@ -1,0 +1,6 @@
+android { androidResources { noCompress 'tflite' } }
+dependencies {
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.google.ai.edge.litert:litert:1.4.0'
+}

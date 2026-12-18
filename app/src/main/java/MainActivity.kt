@@ -35,7 +35,7 @@ val Panel = Color(0xFF0C1218)
 val Round = RoundedCornerShape(22.dp)
 val gap = Arrangement.spacedBy(12.dp)
 enum class Page(val title:String) {
-    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói")
+    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói"), Agent("AI Agent"), Vision("Camera AI"), Logs("Nhật ký")
 }
 
 class MainActivity : FragmentActivity() {
@@ -73,6 +73,9 @@ class MainActivity : FragmentActivity() {
                             }
                             Page.Memory -> MemoryScreen()
                             Page.Voice -> VoiceScreen()
+                            Page.Agent -> AgentScreen()
+                            Page.Vision -> VisionScreen()
+                            Page.Logs -> LogScreen()
                             Page.Chat -> Unit
                         }
                     }
@@ -153,6 +156,10 @@ class MainActivity : FragmentActivity() {
     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
         Text("Tôi có thể giúp gì?",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.SemiBold)
         Hint(if(cfg.mode==Mode.ONLINE) cfg.model else cfg.local.ifEmpty { "Chưa chọn mô hình cục bộ" })
+    }
+    Row(horizontalArrangement=gap) {
+        Box(Modifier.weight(1f)) { Tile("Camera AI","Ảnh · PDF") {page=Page.Vision} }
+        Box(Modifier.weight(1f)) { Tile("AI Agent","Tác vụ") {page=Page.Agent} }
     }
     Tile("Hội thoại giọng nói","Micro trên thiết bị") { page=Page.Voice }
     Tile("Kho mô hình","Nhập GGUF hoặc tải Qwen3") { page=Page.Models }

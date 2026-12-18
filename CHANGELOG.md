@@ -11,3 +11,9 @@
 - Auto đánh giá độ phức tạp, kết nối, RAM, pin và trạng thái nhiệt. Hỏi trước khi gửi câu hiện tại.
 - Room, Flow, AES-GCM, hồ sơ và truy xuất cục bộ theo cosine trên từ và cụm ba ký tự. Tóm tắt trích xuất, nhập và xuất JSON.
 - Nhận giọng nói trên thiết bị và Android TTS cục bộ. Tùy thuộc gói giọng nói cài trên máy.
+
+## 0.3.0 · Giai đoạn 3
+
+- Kế hoạch tiếng Việt theo mẫu, kiểm tra tham số, hàng đợi, xác nhận từng bước và nhật ký.
+- Intent Android cho trình duyệt, YouTube, ứng dụng, đồng hồ, lịch, bản đồ, soạn tin và email. WorkManager cho nhắc việc.
+- Camera hệ thống, ảnh và PDF. OCR Việt, Anh, Nhật qua Tesseract, QR qua ZXing, phát hiện vật thể bằng EfficientDet Lite0 và LiteRT.
