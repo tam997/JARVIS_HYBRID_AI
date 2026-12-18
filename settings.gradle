@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'JarvisHybrid'
 include ':app', ':core', ':offline-engine', ':online-engine', ':security'
+include ':ai-engine', ':memory', ':database', ':voice'

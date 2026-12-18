@@ -35,7 +35,7 @@ val Panel = Color(0xFF0C1218)
 val Round = RoundedCornerShape(22.dp)
 val gap = Arrangement.spacedBy(12.dp)
 enum class Page(val title:String) {
-    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích")
+    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói")
 }
 
 class MainActivity : FragmentActivity() {
@@ -71,6 +71,8 @@ class MainActivity : FragmentActivity() {
                             Page.More -> Page.entries.filter { it!=Page.More }.forEach { dest ->
                                 Tile(dest.title) { page=dest }
                             }
+                            Page.Memory -> MemoryScreen()
+                            Page.Voice -> VoiceScreen()
                             Page.Chat -> Unit
                         }
                     }
@@ -152,6 +154,7 @@ class MainActivity : FragmentActivity() {
         Text("Tôi có thể giúp gì?",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.SemiBold)
         Hint(if(cfg.mode==Mode.ONLINE) cfg.model else cfg.local.ifEmpty { "Chưa chọn mô hình cục bộ" })
     }
+    Tile("Hội thoại giọng nói","Micro trên thiết bị") { page=Page.Voice }
     Tile("Kho mô hình","Nhập GGUF hoặc tải Qwen3") { page=Page.Models }
     Tile("Kết nối AI","Chọn nhà cung cấp và chế độ") { page=Page.Settings }
 }
@@ -200,10 +203,11 @@ class MainActivity : FragmentActivity() {
 @Composable fun ChatModel.Settings() {
     Title("Chế độ")
     Row(horizontalArrangement=gap) {
-        listOf(Mode.OFFLINE,Mode.ONLINE).forEach { m ->
+        Mode.entries.forEach { m ->
             FilterChip(cfg.mode==m,{save(cfg.copy(mode=m))},{Text(m.name)})
         }
     }
+    Hint("Auto ưu tiên máy, hỏi trước khi dùng mạng. Chuyển sang Offline để buộc chạy cục bộ.")
     Hint("Chỉ gửi câu hỏi hiện tại sau khi xác nhận từng lượt. Khóa được mã hóa trên máy.")
     var menu by remember { mutableStateOf(false) }
     Box {

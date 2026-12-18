@@ -1,5 +1,6 @@
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 android {
+    ndkVersion '27.3.13750724'
     defaultConfig {
         applicationId 'vn.jarvis.hybrid'
         targetSdk 35
@@ -10,6 +11,10 @@ android {
     packaging { resources.excludes += ['META-INF/AL2.0','META-INF/LGPL2.1'] }
 }
 dependencies {
+    implementation project(':ai-engine')
+    implementation project(':memory')
+    implementation project(':database')
+    implementation project(':voice')
     implementation project(':offline-engine')
     implementation project(':online-engine')
     implementation project(':security')
