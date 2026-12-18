@@ -2,6 +2,7 @@ package vn.jarvis.app
 
 import android.net.Uri
 import androidx.activity.compose.*
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -47,7 +48,7 @@ fun ChatModel.timeout(name:String)=prefs.getInt("timeout.$name",20)
 fun ChatModel.checkTool(name:String) = check(enabled(name)) { "Đã tắt tiện ích $name" }
 
 @Composable fun ChatModel.AgentScreen() {
-    val ctx=LocalContext.current as Activity
+    val ctx = LocalActivity.current ?: return
     var raw by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
@@ -143,7 +144,13 @@ fun ChatModel.checkTool(name:String) = check(enabled(name)) { "Đã tắt tiện
         if(uri==photo) capture.delete()
     }
     val camera=rememberLauncherForActivityResult(TakePicture()) { if(it) read(photo) }
-    val picker=rememberLauncherForActivityResult(OpenDocument()) { if(it!=null) read(it) }
+    val gallery = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(::read) }
+    val files = rememberLauncherForActivityResult(GetContent()) { it?.let(::read) }
+    fun browseImages() {
+        runCatching { files.launch("image/*") }.onFailure {
+            status = "Không mở được trình chọn ảnh. Hãy bật ứng dụng Tệp hoặc Thư viện."
+        }
+    }
     fun analyze(block:suspend (Vision)->String)=work("Phân tích trên máy") {
         checkTool("VISION")
         val output=withTimeout(timeout("VISION")*1000L) { withContext(Dispatchers.Default) {block(Vision(app))} }
@@ -154,8 +161,12 @@ fun ChatModel.checkTool(name:String) = check(enabled(name)) { "Đã tắt tiện
     val pdf=rememberLauncherForActivityResult(OpenDocument()) { uri -> if(uri!=null) analyze {it.pdf(uri,lang,start.toIntOrNull()?:1)} }
     Row(horizontalArrangement=gap) {
         Button(enabled=!busy,onClick={runCatching {camera.launch(photo)}.onFailure {status="Không có ứng dụng máy ảnh"}}) {Text("Chụp ảnh")}
-        OutlinedButton(enabled=!busy,onClick={picker.launch(arrayOf("image/*"))}) {Text("Thư viện")}
+        OutlinedButton(enabled=!busy,onClick={
+            runCatching { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+                .onFailure { browseImages() }
+        }) {Text("Thư viện")}
     }
+    TextButton(enabled=!busy,onClick=::browseImages) { Text("Chọn ảnh từ Tệp") }
     Row(horizontalArrangement=gap) {
         FilterChip(lang=="vie+eng",{lang="vie+eng"},{Text("Việt + Anh")})
         FilterChip(lang=="jpn+eng",{lang="jpn+eng"},{Text("Nhật + Anh")})

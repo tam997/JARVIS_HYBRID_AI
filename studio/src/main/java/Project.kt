@@ -104,3 +104,12 @@ class GitHub(private val config:Config,private val token:String,timeout:Int) {
         return java.util.Base64.getMimeDecoder().decode(json.getString("content")).decodeToString(throwOnInvalidSequence=true)
     }
 }
+
+// A reply can contain explanations, fragments or several alternative patches.
+fun suggestedFile(reply: String): String? {
+    val fences = reply.replace("\r\n", "\n").split("```")
+    if (fences.size != 3) return null
+    val block = fences[1]
+    if (block.substringBefore('\n').trim().lowercase() in setOf("diff","patch")) return null
+    return block.substringAfter('\n', "").takeIf { it.isNotBlank() && it.toByteArray().size <= 512000 }
+}

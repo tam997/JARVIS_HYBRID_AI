@@ -12,3 +12,16 @@ class RouterTest {
     @Test fun memoryGuard() { assertThrows(IllegalStateException::class.java) { ok.tune(Config(),7L shl 30) } }
     @Test fun thermal() { assertTrue(ok.copy(thermal=3).tune(Config(),500).threads<=2) }
 }
+
+class BudgetTest {
+    private val device=Health(false,23*GB,24*GB,0,90,false)
+    @Test fun imageOverhead() {
+        device.checkBudget(20,18*GB,true)
+        assertThrows(IllegalStateException::class.java) { device.checkBudget(20,18*GB+1,true) }
+        assertThrows(IllegalArgumentException::class.java) { device.checkBudget(21,19*GB,false) }
+    }
+    @Test fun physicalMemoryAndThermal() {
+        assertThrows(IllegalStateException::class.java) { device.copy(available=5*GB).checkBudget(20,5*GB,false) }
+        assertThrows(IllegalStateException::class.java) { device.copy(thermal=4).checkBudget(20,1*GB,true) }
+    }
+}

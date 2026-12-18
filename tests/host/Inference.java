@@ -2,6 +2,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import vn.jarvis.core.Config;
 import vn.jarvis.offlineengine.Local;
+import vn.jarvis.offlineengine.PromptKt;
 import kotlinx.coroutines.*;
 import kotlin.Unit;
 
@@ -21,11 +22,12 @@ class Inference {
                 if (cancel && text.length() >= 3) job.cancel(null);
                 return Unit.INSTANCE;
             });
-            var query = "Chỉ trả lời bằng số. 2 + 2 = ?\n/no_think";
+            var query = PromptKt.localQuery("Chỉ trả lời bằng số. 2 + 2 = ?", "Bạn là Jarvis. Trả lời tiếng Việt ngắn gọn.",
+                "", "", java.time.LocalDate.now());
             int n = (int) method.invoke(local, model.getAbsolutePath(),query.getBytes(StandardCharsets.UTF_8),
                 1024,2,0f,.9f,sink);
-            System.out.println("cancel=" + cancel + " n=" + n + " output=" + text);
-            if (cancel ? job.isActive() : (n<=0 || !text.toString().contains("4"))) throw new AssertionError();
+            System.out.println("cancel=" + cancel + " n=" + n + " output=" + PromptKt.visibleAnswer(text.toString()));
+            if (cancel ? job.isActive() : (n<=0 || !PromptKt.visibleAnswer(text.toString()).trim().matches("4[.]?"))) throw new AssertionError();
         }
     }
 }

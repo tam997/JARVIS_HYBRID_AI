@@ -35,7 +35,7 @@ val Panel = Color(0xFF0C1218)
 val Round = RoundedCornerShape(22.dp)
 val gap = Arrangement.spacedBy(12.dp)
 enum class Page(val title:String) {
-    Home("Trang chủ"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói"), Agent("AI Agent"), Vision("Camera AI"), Logs("Nhật ký"), Automation("Tự động hóa"), Plugins("Quản lý tiện ích"), Studio("Developer Studio"), Files("Tập tin")
+    Home("Trang chủ"), Art("Vẽ và sửa ảnh"), Create("Code và game"), Chat("Trò chuyện"), Models("Mô hình"), Settings("Cài đặt"), More("Tiện ích"), Memory("Bộ nhớ"), Voice("Giọng nói"), Agent("AI Agent"), Vision("Camera AI"), Logs("Nhật ký"), Automation("Tự động hóa"), Plugins("Quản lý tiện ích"), Studio("Developer Studio"), Files("Tập tin")
 }
 
 class MainActivity : FragmentActivity() {
@@ -43,7 +43,12 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(state: android.os.Bundle?) {
         super.onCreate(state)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        state?.getString("page")?.let { name -> Page.entries.find { it.name == name }?.let { vm.page=it } }
         setContent { Jarvis(vm) }
+    }
+    override fun onSaveInstanceState(outState: android.os.Bundle) {
+        outState.putString("page", vm.page.name)
+        super.onSaveInstanceState(outState)
     }
 }
 
@@ -66,6 +71,8 @@ class MainActivity : FragmentActivity() {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical=10.dp),gap) {
                         when (page) {
                             Page.Home -> Home()
+                            Page.Art -> ArtScreen()
+                            Page.Create -> Creator()
                             Page.Models -> ModelScreen()
                             Page.Settings -> Settings()
                             Page.More -> Page.entries.filter { it!=Page.More }.forEach { dest ->
@@ -165,6 +172,8 @@ class MainActivity : FragmentActivity() {
         Box(Modifier.weight(1f)) { Tile("Camera AI","Ảnh · PDF") {page=Page.Vision} }
         Box(Modifier.weight(1f)) { Tile("AI Agent","Tác vụ") {page=Page.Agent} }
     }
+    Tile("Vẽ và sửa ảnh","FLUX.1 • SD 1.5 • PNG") { page=Page.Art }
+    Tile("Code và game","Tạo mã • Game HTML • Chỉnh sửa") { page=Page.Create }
     Tile("Hội thoại giọng nói","Micro trên thiết bị") { page=Page.Voice }
     Tile("Kho mô hình","Nhập GGUF hoặc tải Qwen3") { page=Page.Models }
     Tile("Kết nối AI","Chọn nhà cung cấp và chế độ") { page=Page.Settings }
@@ -178,6 +187,13 @@ class MainActivity : FragmentActivity() {
             Column(Modifier.fillMaxWidth().clip(Round).background(if(line.user) Color(0xFF0C292E) else Panel).padding(16.dp)) {
                 Hint(if(line.user) "Bạn" else line.source)
                 SelectionContainer { Text(line.text,color=Color.White,lineHeight=24.sp) }
+                if (!line.user && line.text.contains("```")) {
+                    TextButton(onClick={page=Page.Create}) { Text("Mở công cụ mã và game") }
+                }
+                if (line.user) TextButton(enabled=!busy, onClick={
+                    if (input.isBlank()) input=line.text
+                    else confirm("Thay nội dung đang nhập bằng câu hỏi này?") { input=line.text }
+                }) { Text("Sửa và hỏi lại") }
             }
         }
         item { Text(partial,color=Cyan) }
@@ -187,16 +203,32 @@ class MainActivity : FragmentActivity() {
     val picker = rememberLauncherForActivityResult(OpenDocument()) { if(it!=null) install(it) }
     Button(onClick={picker.launch(arrayOf("*/*"))},enabled=!busy) { Text("Nhập GGUF") }
     Hint("Chỉ nhập tệp tin cậy. Bản cục bộ được lưu trong ứng dụng.")
-    if(cfg.mode==Mode.OFFLINE) Hint("Chuyển sang Online để tải mô hình.")
-    else Tile("Qwen3 1.7B • Q8_0","1,83 GB • Apache 2.0 • Hugging Face") {
-        confirm("Tải Qwen3 từ Hugging Face và kiểm tra SHA-256? Giữ ứng dụng mở.") { install(null) }
+    Tile("Mô hình ảnh","Nhập FLUX.1, SD 1.5, CLIP-L, T5 và VAE") { page=Page.Art }
+    Budget()
+    val downloaded = models.partialBytes()
+    if (!busy) Tile("Qwen3 1.7B • Q8_0", if (downloaded > 0)
+        "Tiếp tục tải • ${downloaded shr 20} MiB đã lưu" else "Tải 1,83 GB • Apache 2.0 • Hugging Face") {
+        confirm("Cho phép kết nối Hugging Face để tải Qwen3 (1,83 GB) và kiểm tra SHA-256? Nên dùng Wi-Fi. Chế độ trò chuyện không thay đổi.") { install(null) }
+    }
+    if (cfg.mode == Mode.ONLINE && cfg.local.isNotEmpty()) {
+        Button(enabled=!busy, onClick={save(cfg.copy(mode=Mode.OFFLINE));page=Page.Chat}) { Text("Dùng mô hình ngoại tuyến") }
     }
     files.forEach { f ->
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { Tile(f.name,"${f.length() shr 20} MiB"+if(f.name==cfg.local) " • Đang chọn" else "") { save(cfg.copy(local=f.name)) } }
+            val art = artFile(f.name) || f.name in slots.values
+            Box(Modifier.weight(1f)) {
+                val note = if(art) " • Ảnh" else if(f.name==cfg.local) " • Đang chọn" else " • Chat"
+                Tile(f.name,"${f.length() shr 20} MiB"+note) {
+                    if(art) page=Page.Art else save(cfg.copy(local=f.name))
+                }
+            }
             IconButton(enabled=!busy,onClick={confirm("Xóa ${f.name}?") {
                 if(!busy && f.delete()) {
                     files=models.list()
+                    slots.filterValues { it==f.name }.keys.forEach {
+                        slots.remove(it)
+                        prefs.edit().remove("art.$it").apply()
+                    }
                     if(cfg.local==f.name) save(cfg.copy(local=""))
                 } else status="Không xóa được"
             }}) { Icon(Icons.Default.Delete,"Xóa",tint=Muted) }

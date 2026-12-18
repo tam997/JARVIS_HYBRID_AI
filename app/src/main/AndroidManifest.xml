@@ -19,6 +19,7 @@
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files"/>
         </provider>
+        <service android:name=".ArtService" android:process=":compute" android:exported="false"/>
         <service android:name="vn.jarvis.automation.Notices" android:exported="false"
             android:label="JARVIS • Đọc thông báo đã chọn"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
